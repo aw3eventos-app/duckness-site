@@ -1,0 +1,4 @@
+User-agent: *
+Disallow: /previa/
+
+Sitemap: https://duckness.com.br/sitemap.xml

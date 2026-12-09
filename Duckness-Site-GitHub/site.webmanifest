@@ -1,0 +1,2 @@
+{ "name": "Duckness · Gestão de eventos", "short_name": "Duckness", "lang": "pt-BR", "start_url": "/", "display": "browser", "background_color": "#ffffff", "theme_color": "#033A77",
+  "icons": [ { "src": "assets/img/icone-512.png", "sizes": "512x512", "type": "image/png" }, { "src": "assets/img/apple-touch-icon.png", "sizes": "180x180", "type": "image/png" } ] }
