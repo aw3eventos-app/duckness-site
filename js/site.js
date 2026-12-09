@@ -102,6 +102,28 @@ const textura = (() => {
 textura.liga();
 document.addEventListener('visibilitychange', () => document.hidden ? textura.desliga() : textura.liga());
 
+/* Pato do topo: inclina e olha na direção do mouse (ou do dedo); clique faz ele pular */
+(() => {
+  const caixa = $('#patoHeroi'); if (!caixa) return;
+  const img = caixa.querySelector('img');
+  if (!reduz) {
+    const segue = (x, y) => {
+      const r = img.getBoundingClientRect();
+      const dx = Math.max(-1, Math.min(1, (x - (r.left + r.width / 2)) / (innerWidth / 2)));
+      const dy = Math.max(-1, Math.min(1, (y - (r.top + r.height / 2)) / (innerHeight / 2)));
+      img.style.setProperty('--px', (dx * 18).toFixed(1) + 'px');
+      img.style.setProperty('--py', (dy * 8).toFixed(1) + 'px');
+      img.style.setProperty('--pr', (dx * 10).toFixed(1) + 'deg');
+      const perto = Math.hypot(x - (r.left + r.width / 2), y - (r.top + r.height / 2)) < r.width;
+      img.style.setProperty('--ps', perto ? '1.08' : '1');
+    };
+    addEventListener('pointermove', (e) => segue(e.clientX, e.clientY), { passive: true });
+    document.documentElement.addEventListener('pointerleave', () => { ['--px', '--py', '--pr'].forEach((v) => img.style.removeProperty(v)); img.style.setProperty('--ps', '1'); });
+  }
+  img.addEventListener('click', () => { caixa.classList.remove('pula'); void caixa.offsetWidth; caixa.classList.add('pula'); });
+  caixa.addEventListener('animationend', (e) => { if (e.animationName === 'pula') caixa.classList.remove('pula'); });
+})();
+
 /* Abas de "Como funciona" (setas do teclado trocam de aba) */
 const abas = $$('.abas [role="tab"]');
 const ativa = (aba, foco) => {
@@ -135,6 +157,11 @@ if (!reduz && 'IntersectionObserver' in window) {
 
 /* Formulário de contato */
 const form = $('#formContato'), status = $('#formStatus');
+const obrigado = $('#formObrigado');
+/* confirmação com o pato comemorando (aparece no lugar do formulário depois do envio) */
+const mostraObrigado = () => { if (!obrigado) return; form.hidden = true; obrigado.hidden = false; form.closest('section')?.classList.add('enviado'); obrigado.focus({ preventScroll: true }); };
+$('#formDeNovo')?.addEventListener('click', () => { obrigado.hidden = true; form.hidden = false; form.closest('section')?.classList.remove('enviado'); form.nome.focus(); });
+if (location.hash === '#teste-obrigado') mostraObrigado(); /* só para conferir o visual */
 const msg = (t, tipo) => { status.textContent = t; status.className = 'form-status ' + (tipo || ''); };
 form.addEventListener('submit', async (e) => {
   e.preventDefault();
@@ -160,7 +187,7 @@ form.addEventListener('submit', async (e) => {
   try {
     const r = await fetch(FORM.ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(dados) });
     if (!r.ok) throw new Error(r.status);
-    form.reset(); msg('Recebemos sua mensagem. Obrigado! Vamos responder em breve.', 'ok');
+    form.reset(); msg(''); mostraObrigado();
   } catch (err) {
     msg('Não foi possível enviar agora. Tente de novo em alguns minutos.', 'erro');
   } finally { bt.disabled = false; }

@@ -38,3 +38,11 @@ preparar-github.sh    gera a pasta pronta para subir no GitHub
 Para atualizar, rode o script de novo e suba os arquivos alterados pelo navegador (Upload files substitui os de mesmo nome).
 
 **Alternativas:** Netlify ou Vercel (arrastar a pasta, com DNS parecido), ou Render (Static Site ligado ao repositório, como o BomberWee). Para um site estático, o GitHub Pages é o mais simples e sai de graça.
+
+## Modo "em breve" (antes do lançamento)
+
+`sh preparar-github.sh duckness.com.br previa` monta a pasta com:
+- **na raiz:** a página `em-breve.html` (logo + "Em breve");
+- **em `/previa/`:** o site completo, fora do Google (noindex e robots).
+
+Para lançar, gere sem o segundo argumento e suba de novo.
